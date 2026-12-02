@@ -11,6 +11,10 @@ const connection = redisWorkerClient;
 export const datasetImportQueue = new Queue('dataset-import', { connection });
 export const datasetNormalizationQueue = new Queue('dataset-normalization', { connection });
 
+// shortcut: fixed concurrency, not driven by Socrata's actual rate limit — raise if Socrata
+// starts throttling, lower if the DB pool gets exhausted during the nightly run.
+const DATASET_IMPORT_CONCURRENCY = 5;
+
 // Initialize Worker for importing
 export const datasetImportWorker = new Worker('dataset-import', async (job: Job) => {
   logger.info(`Processing job ${job.id} for dataset import`);
@@ -35,24 +39,17 @@ export const datasetImportWorker = new Worker('dataset-import', async (job: Job)
         fechaHasta: yearEnd
       });
     } else {
+      // Fan out one job per entity instead of looping in-process: the worker's own
+      // concurrency parallelizes entities, and a crash only loses the jobs still queued,
+      // not the whole run — each entity job is retried/logged independently by BullMQ.
       const entities = await prisma.entity.findMany({ select: { entityCode: true } });
-      for (const entity of entities) {
-        try {
-          await procurementService.getContracts({
-            codigoEntidad: entity.entityCode,
-            fechaDesde: yearStart,
-            fechaHasta: yearEnd
-          });
-          await datasetNormalizationQueue.add('normalize', {
-            sourceJobId: job.id,
-            codigoEntidad: entity.entityCode,
-            fechaDesde: yearStart,
-            fechaHasta: yearEnd
-          });
-        } catch (e) {
-          logger.error(`Failed importing entity ${entity.entityCode}`, { error: e });
-        }
-      }
+      await datasetImportQueue.addBulk(
+        entities.map(entity => ({
+          name: 'import-entity',
+          data: { codigoEntidad: entity.entityCode }
+        }))
+      );
+      logger.info(`Fanned out ${entities.length} per-entity import jobs`);
     }
 
     logger.info(`Completed dataset import job ${job.id}`);
@@ -61,7 +58,7 @@ export const datasetImportWorker = new Worker('dataset-import', async (job: Job)
     logger.error(`Failed job ${job.id} dataset import`, { error });
     throw error;
   }
-}, { connection });
+}, { connection, concurrency: DATASET_IMPORT_CONCURRENCY });
 
 datasetImportWorker.on('failed', (job, err) => {
   logger.error(`Job ${job?.id} failed with error ${err.message}`);
@@ -121,21 +118,26 @@ departmentsWorker.on('failed', (job, err) => {
   logger.error(`Departments job ${job?.id} failed: ${err.message}`);
 });
 
+// shortcut: fixed batch size, not driven by Socrata's actual rate limit — raise if Socrata
+// starts throttling, lower if the DB pool gets exhausted during the sync.
+const TERRITORIAL_SYNC_BATCH_SIZE = 10;
+
 // Worker 2: Ciudades → persiste en Postgres → dispara entidades
 export const citiesWorker = new Worker('territorial-cities', async (job: Job) => {
   logger.info('Syncing cities from Socrata');
   const socrataProvider = new SocrataContractProvider();
   const departments = await prisma.department.findMany();
 
-  for (const dept of departments) {
-    const cities = await socrataProvider.getCities(dept.name);
-    for (const cityName of cities) {
-      await prisma.city.upsert({
+  for (let i = 0; i < departments.length; i += TERRITORIAL_SYNC_BATCH_SIZE) {
+    const batch = departments.slice(i, i + TERRITORIAL_SYNC_BATCH_SIZE);
+    await Promise.all(batch.map(async (dept) => {
+      const cities = await socrataProvider.getCities(dept.name);
+      await Promise.all(cities.map(cityName => prisma.city.upsert({
         where: { departmentId_name: { departmentId: dept.id, name: cityName } },
         update: {},
         create: { name: cityName, departmentId: dept.id }
-      });
-    }
+      })));
+    }));
   }
 
   logger.info('Cities synced — triggering entities sync');
@@ -152,10 +154,11 @@ export const entitiesWorker = new Worker('territorial-entities', async (job: Job
   const socrataProvider = new SocrataContractProvider();
   const cities = await prisma.city.findMany({ include: { department: true } });
 
-  for (const city of cities) {
-    const entities = await socrataProvider.getEntities(city.department.name, city.name);
-    for (const entity of entities) {
-      await prisma.entity.upsert({
+  for (let i = 0; i < cities.length; i += TERRITORIAL_SYNC_BATCH_SIZE) {
+    const batch = cities.slice(i, i + TERRITORIAL_SYNC_BATCH_SIZE);
+    await Promise.all(batch.map(async (city) => {
+      const entities = await socrataProvider.getEntities(city.department.name, city.name);
+      await Promise.all(entities.map(entity => prisma.entity.upsert({
         where: { entityCode: entity.codigo_entidad },
         update: {
           name: entity.nombre_entidad,
@@ -171,8 +174,8 @@ export const entitiesWorker = new Worker('territorial-entities', async (job: Job
           cityId: city.id,
           syncedAt: new Date()
         }
-      });
-    }
+      })));
+    }));
   }
 
   logger.info('Entities synced');

@@ -33,8 +33,7 @@ export class AnalyticsService {
       ...person.contractsAsLegalRep,
     ];
 
-    const uniqueContracts = Array.from(new Set(allContracts.map(c => c.id)))
-      .map(id => allContracts.find(c => c.id === id)!);
+    const uniqueContracts = Array.from(new Map(allContracts.map(c => [c.id, c])).values());
 
     const totalValue = uniqueContracts.reduce((sum, contract) => {
       const val = contract.contractValue ? Number(contract.contractValue) : 0;

@@ -112,6 +112,7 @@ model Person {
   contractsAsLegalRep  Contract[] @relation("ContractLegalRep")
 
   @@unique([documentType, documentNumber])
+  @@index([documentNumber])
   @@map("persons")
 }
 
@@ -190,6 +191,10 @@ model Contract {
   @@index([entityCode])
   @@index([department, city])
   @@index([signatureDate])
+  @@index([entityCode, signatureDate])
+  @@index([status])
+  @@index([modality])
+  @@index([contractType])
   @@map("contracts")
 }
 

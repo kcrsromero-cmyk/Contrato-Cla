@@ -202,8 +202,7 @@ async searchEntities(query: string, type: 'global' | 'advanced'): Promise<any[]>
       include: {
         procurementProcess: true,
         supplier: true,
-        supervisor: true,
-        legalRep: true
+        supervisor: true
       }
     });
 
