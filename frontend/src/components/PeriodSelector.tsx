@@ -184,8 +184,8 @@ export default function PeriodSelector({
 
   if (isCollapsed) {
     return (
-      <div 
-        className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 transition-all duration-300 animate-fade-in hover:border-indigo-300 dark:hover:border-indigo-500 hover:shadow-sm"
+      <div
+        className={`w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col ${isSidebarMode ? '' : 'md:flex-row md:items-center'} justify-between gap-4 transition-all duration-300 animate-fade-in hover:border-indigo-300 dark:hover:border-indigo-500 hover:shadow-sm`}
         id="period-selector-collapsed"
       >
         <div className="flex items-center gap-3 min-w-0">
