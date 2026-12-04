@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Contrato } from '../types';
 import { formatCOP, formatDate, formatNumber, truncateText, normalizeName } from '../utils/helpers';
+import { GlossaryTerm } from './GlossaryTerm';
 import { 
   Search, 
   SlidersHorizontal, 
@@ -803,7 +804,7 @@ export default function ContratosView({
                             <InfoTooltip content="Procedimiento de selección regulado por ley empleado para contratar este servicio." />
                           </div>
                           <div className="text-xs font-semibold text-slate-700 dark:text-slate-300 truncate" title={contrato.modalidad_de_contratacion}>
-                            {contrato.modalidad_de_contratacion}
+                            <GlossaryTerm term={contrato.modalidad_de_contratacion} />
                           </div>
                         </div>
                         <div>

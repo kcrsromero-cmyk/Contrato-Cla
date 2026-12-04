@@ -115,6 +115,7 @@ services:
         - VITE_API_URL=${VITE_API_URL}
         - VITE_SUPABASE_URL=${VITE_SUPABASE_URL}
         - VITE_SUPABASE_PUBLISHABLE_KEY=${VITE_SUPABASE_PUBLISHABLE_KEY}
+        - VITE_ENABLE_ANALYTICS=${VITE_ENABLE_ANALYTICS:-false}
     container_name: contrata360_frontend
     ports:
       - "3000:3000"

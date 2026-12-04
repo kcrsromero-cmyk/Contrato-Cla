@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { ShieldCheck, Database, Moon, Sun, Sparkles, X, CheckCircle2, Eye, Compass, HelpCircle, User, Star } from 'lucide-react';
+import { ShieldCheck, Database, Moon, Sun, Sparkles, X, CheckCircle2, Eye, Compass, HelpCircle, User, Star, BookOpen } from 'lucide-react';
+import { GlossaryTerm } from './GlossaryTerm';
+import GlossaryModal from './GlossaryModal';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -26,6 +28,7 @@ export default function AppLayout({
   onOpenProfile,
   onOpenFavorites,
 }: AppLayoutProps) {
+  const [isGlossaryOpen, setIsGlossaryOpen] = useState(false);
   const [scrollY, setScrollY] = useState(0);
   const [isScrollingUp, setIsScrollingUp] = useState(true);
   const [isAtBottom, setIsAtBottom] = useState(false);
@@ -125,7 +128,7 @@ export default function AppLayout({
               <div className="text-[10px] font-mono text-slate-450 dark:text-slate-500 flex items-center gap-1 justify-end">
                 <Database className="w-3 h-3 text-indigo-500 dark:text-indigo-400" /> Datos Oficiales
               </div>
-              <div className="text-[11px] text-slate-700 dark:text-slate-300 font-semibold">SECOP II</div>
+              <div className="text-[11px] text-slate-700 dark:text-slate-300 font-semibold"><GlossaryTerm term="SECOP II" /></div>
             </div>
             
             {/* Theme Toggle Button */}
@@ -184,6 +187,17 @@ export default function AppLayout({
                 <span className="hidden lg:inline text-[9px] font-mono bg-indigo-100/90 dark:bg-indigo-900/80 text-indigo-800 dark:text-indigo-300 px-1.5 py-0.5 rounded border border-indigo-200 dark:border-indigo-800 ml-0.5 font-bold">Ctrl+H</span>
               </button>
             )}
+
+            {/* Glosario Button */}
+            <button
+              onClick={() => setIsGlossaryOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-200 dark:border-slate-800 hover:border-indigo-600 dark:hover:border-indigo-400 text-slate-700 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 bg-white dark:bg-slate-900 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"
+              title="Glosario de términos de contratación pública"
+              id="glossary-header-btn"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <span className="hidden sm:inline">Glosario</span>
+            </button>
 
             {/* Clear Cache Button */}
             <button
@@ -267,7 +281,7 @@ export default function AppLayout({
                 Fuente de datos
               </h4>
               <div className="space-y-1">
-                <p className="text-slate-800 dark:text-slate-200 font-bold font-mono">SECOP II</p>
+                <p className="text-slate-800 dark:text-slate-200 font-bold font-mono"><GlossaryTerm term="SECOP II" /></p>
                 <p className="text-slate-500 dark:text-slate-450">Sistema de Contratación Pública</p>
               </div>
             </div>
@@ -320,6 +334,7 @@ export default function AppLayout({
           </button>
         </div>
       )}
+      <GlossaryModal isOpen={isGlossaryOpen} onClose={() => setIsGlossaryOpen(false)} />
     </div>
   );
 }
