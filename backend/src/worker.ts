@@ -97,5 +97,9 @@ setupRecurringJobs().catch((err) => {
   process.exit(1);
 });
 
-telegramLinkGateway.start();
-logger.info('Telegram link gateway started (long polling)');
+if (config.TELEGRAM_POLLING_ENABLED === 'true') {
+  telegramLinkGateway.start();
+  logger.info('Telegram link gateway started (long polling)');
+} else {
+  logger.info('Telegram link gateway disabled (TELEGRAM_POLLING_ENABLED=false)');
+}

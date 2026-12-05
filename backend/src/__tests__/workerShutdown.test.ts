@@ -3,7 +3,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 const gatewayState = vi.hoisted(() => ({ constructCalls: 0, startCalls: 0 }));
 
 vi.mock('../infrastructure/config/env', () => ({
-  config: { TELEGRAM_BOT_TOKEN: 'TEST_TOKEN' },
+  config: { TELEGRAM_BOT_TOKEN: 'TEST_TOKEN', TELEGRAM_POLLING_ENABLED: 'true' },
 }));
 
 vi.mock('../modules/notifications/infrastructure/TelegramLinkGateway', () => ({

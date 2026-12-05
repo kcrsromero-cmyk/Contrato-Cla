@@ -16,6 +16,7 @@ const EnvSchema = z.object({
   APPRISE_URL:              z.string().url().default('http://apprise:8000'),
   TELEGRAM_BOT_TOKEN:       z.string().min(1),
   TELEGRAM_BOT_USERNAME:    z.string().default(''),
+  TELEGRAM_POLLING_ENABLED: z.enum(['true', 'false']).default('true'),
   PORT:                     z.string().default('4000'),
   LOG_LEVEL:                z.string().default('info'),
   NODE_ENV:                 z.enum(['development', 'production', 'test']).default('development'),

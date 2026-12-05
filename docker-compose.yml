@@ -96,6 +96,9 @@ services:
       - APPRISE_URL=http://apprise:8000
       - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
       - TELEGRAM_BOT_USERNAME=${TELEGRAM_BOT_USERNAME:-}
+      # Telegram allows only one getUpdates consumer per bot token -- "false" on every
+      # environment except the one meant to actually poll it (e.g. keep "true" only locally).
+      - TELEGRAM_POLLING_ENABLED=${TELEGRAM_POLLING_ENABLED:-true}
     depends_on:
       db:
         condition: service_healthy
